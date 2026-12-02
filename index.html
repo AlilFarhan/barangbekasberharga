@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Barang Bekas Barang Berharga — Hidup Minim Sampah, Upcycling &amp; Produk Eco</title>
+    <meta
+      name="description"
+      content="Platform edukasi gaya hidup minim sampah, kreasi barang bekas (upcycling), produk ramah lingkungan termasuk lilin aromaterapi minyak jelantah, dan konsultasi via Bot Lestari."
+    />
+    <meta property="og:title" content="Barang Bekas Barang Berharga — Hidup Minim Sampah &amp; Upcycling" />
+    <meta
+      property="og:description"
+      content="Ubah barang bekas jadi bernilai guna. Edukasi zero waste, panduan upcycling, produk ramah lingkungan, dan konsultasi instan bersama Bot Lestari."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('jhn-theme-mode') || 'auto';
+          var hour = new Date().getHours();
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isNight = hour >= 18 || hour < 6;
+          var useDark =
+            saved === 'dark' || (saved === 'auto' && (prefersDark || isNight));
+          if (useDark) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#FAF9F6] text-[#1F2937] dark:bg-[#0D1511] dark:text-[#F3F6F3] antialiased transition-colors duration-200">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

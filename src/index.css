@@ -1,0 +1,122 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --bg-canvas: #FAF8F3;
+    --bg-surface: #EFF4EE;
+    --bg-card: #FFFFFF;
+    --border-subtle: #DCE5DC;
+    --brand-primary: #1B4332;
+    --brand-accent: #40916C;
+    --cta-terracotta: #B8563A;
+    --text-primary: #1F2937;
+    --text-muted: #4B5563;
+  }
+
+  .dark {
+    --bg-canvas: #0B1410;
+    --bg-surface: #122019;
+    --bg-card: #16261E;
+    --border-subtle: #24382E;
+    --brand-primary: #52B788;
+    --brand-accent: #74C69D;
+    --cta-terracotta: #D97757;
+    --text-primary: #F3F6F3;
+    --text-muted: #A3B8AC;
+  }
+
+  html {
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  .font-mono-tabular {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dark body {
+    letter-spacing: 0.01em;
+  }
+}
+
+/* Rich multi-layered organic botanical & warm topographic background (non-plain) */
+.eco-canvas-bg {
+  background-color: #FAF8F3;
+  background-image:
+    radial-gradient(ellipse 80% 40% at 12% 4%, rgba(64, 145, 108, 0.17) 0%, transparent 62%),
+    radial-gradient(ellipse 70% 35% at 90% 10%, rgba(217, 119, 87, 0.15) 0%, transparent 58%),
+    radial-gradient(ellipse 75% 40% at 82% 52%, rgba(82, 183, 136, 0.14) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 38% at 15% 84%, rgba(200, 145, 76, 0.13) 0%, transparent 58%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' fill='none'%3E%3Cpath d='M24 62C24 41 41 24 64 22C62 45 45 62 24 62Z' stroke='%231B4332' stroke-opacity='0.07' stroke-width='1.3'/%3E%3Cpath d='M24 62L46 40' stroke='%231B4332' stroke-opacity='0.06' stroke-width='1.1'/%3E%3Cpath d='M104 134C104 114 119 98 140 96C138 117 123 134 104 134Z' stroke='%2340916C' stroke-opacity='0.08' stroke-width='1.3'/%3E%3Cpath d='M104 134L124 114' stroke='%2340916C' stroke-opacity='0.065' stroke-width='1.1'/%3E%3Cpath d='M0 112Q40 94 80 112T160 112' stroke='%23B8563A' stroke-opacity='0.06' stroke-width='1.1'/%3E%3Ccircle cx='128' cy='34' r='2.2' fill='%2340916C' fill-opacity='0.14'/%3E%3Ccircle cx='34' cy='132' r='1.8' fill='%23B8563A' fill-opacity='0.14'/%3E%3C/svg%3E");
+}
+
+.dark .eco-canvas-bg {
+  background-color: #0B1410;
+  background-image:
+    radial-gradient(ellipse 80% 40% at 14% 6%, rgba(64, 145, 108, 0.22) 0%, transparent 62%),
+    radial-gradient(ellipse 70% 35% at 88% 12%, rgba(217, 119, 87, 0.14) 0%, transparent 58%),
+    radial-gradient(ellipse 75% 40% at 80% 56%, rgba(45, 106, 79, 0.22) 0%, transparent 62%),
+    radial-gradient(ellipse 70% 38% at 16% 84%, rgba(82, 183, 136, 0.13) 0%, transparent 58%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' fill='none'%3E%3Cpath d='M24 62C24 41 41 24 64 22C62 45 45 62 24 62Z' stroke='%2374C69D' stroke-opacity='0.09' stroke-width='1.3'/%3E%3Cpath d='M24 62L46 40' stroke='%2374C69D' stroke-opacity='0.075' stroke-width='1.1'/%3E%3Cpath d='M104 134C104 114 119 98 140 96C138 117 123 134 104 134Z' stroke='%2352B788' stroke-opacity='0.09' stroke-width='1.3'/%3E%3Cpath d='M104 134L124 114' stroke='%2352B788' stroke-opacity='0.075' stroke-width='1.1'/%3E%3Cpath d='M0 112Q40 94 80 112T160 112' stroke='%23D97757' stroke-opacity='0.07' stroke-width='1.1'/%3E%3Ccircle cx='128' cy='34' r='2.2' fill='%2374C69D' fill-opacity='0.15'/%3E%3Ccircle cx='34' cy='132' r='1.8' fill='%23D97757' fill-opacity='0.15'/%3E%3C/svg%3E");
+}
+
+.eco-band-surface {
+  background-color: rgba(239, 244, 238, 0.78);
+}
+
+.dark .eco-band-surface {
+  background-color: rgba(18, 32, 25, 0.78);
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(27, 67, 50, 0.22);
+  border-radius: 999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(116, 198, 157, 0.26);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(27, 67, 50, 0.42);
+}
+
+/* Gentle scroll reveal transitions (compositor-only, zero-latency fallback) */
+.reveal-item {
+  transition: opacity 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .eco-canvas-bg {
+    background-attachment: scroll;
+  }
+  .reveal-item {
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
