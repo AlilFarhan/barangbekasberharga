@@ -12,6 +12,14 @@ import {
 } from 'lucide-react';
 import { CHAT_QUICK_PROMPTS } from '../data/content';
 import { ResolvedTheme, ThemeMode } from '../utils/theme';
+import {
+  DEFAULT_N8N_WEBHOOK_URL,
+  buildN8nWebhookPayload,
+  classifyWebhookError,
+  extractWebhookReply,
+  parseChatInlineSegments,
+  validateWebhookUrl,
+} from '../utils/webhookChat';
 
 interface ChatMessage {
   id: string;
@@ -41,6 +49,35 @@ function createChatSessionId(): string {
     return `bb_${crypto.randomUUID().replace(/-/g, '')}`;
   }
   return `bb_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function getClientFallbackWebhookUrl(): string {
+  const configured =
+    typeof import.meta.env.VITE_N8N_WEBHOOK_URL === 'string'
+      ? import.meta.env.VITE_N8N_WEBHOOK_URL.trim()
+      : '';
+  return validateWebhookUrl(configured || DEFAULT_N8N_WEBHOOK_URL);
+}
+
+function renderFormattedMessage(text: string): React.ReactNode {
+  const segments = parseChatInlineSegments(text);
+  return segments.map((seg, idx) => {
+    if (seg.type === 'bold') {
+      return (
+        <strong key={idx} className="font-semibold">
+          {seg.value}
+        </strong>
+      );
+    }
+    if (seg.type === 'italic') {
+      return (
+        <em key={idx} className="italic">
+          {seg.value}
+        </em>
+      );
+    }
+    return <React.Fragment key={idx}>{seg.value}</React.Fragment>;
+  });
 }
 
 export function ThemeAndChatDock({
@@ -129,6 +166,42 @@ export function ThemeAndChatDock({
     setLoading(true);
 
     try {
+      const requestViaDirectWebhook = async (): Promise<{
+        reply?: string;
+        error?: string;
+      }> => {
+        const directUrl = getClientFallbackWebhookUrl();
+        const payload = buildN8nWebhookPayload({
+          message: trimmed,
+          sessionId,
+          history: historyPayload,
+        });
+        const directRes = await fetch(directUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json, text/plain;q=0.9',
+          },
+          body: JSON.stringify(payload),
+        });
+        const rawBody = await directRes.text();
+        if (!directRes.ok) {
+          const mapped = classifyWebhookError(directRes.status, rawBody);
+          return { error: mapped.userMessage };
+        }
+        const reply = extractWebhookReply(
+          rawBody,
+          directRes.headers.get('content-type')
+        );
+        if (!reply) {
+          return {
+            error:
+              'Webhook n8n merespons tanpa teks balasan. Silakan coba kirim ulang.',
+          };
+        }
+        return { reply };
+      };
+
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -139,12 +212,23 @@ export function ThemeAndChatDock({
         }),
       });
 
-      const data = (await response.json().catch(() => ({}))) as {
-        reply?: string;
-        error?: string;
-      };
+      const contentType = (response.headers.get('content-type') || '').toLowerCase();
+      const apiRouteMissing =
+        response.status === 404 ||
+        response.status === 405 ||
+        contentType.includes('text/html');
 
-      if (!response.ok || !data.reply) {
+      let data: { reply?: string; error?: string };
+      if (apiRouteMissing) {
+        data = await requestViaDirectWebhook();
+      } else {
+        data = (await response.json().catch(() => ({}))) as {
+          reply?: string;
+          error?: string;
+        };
+      }
+
+      if ((!apiRouteMissing && !response.ok) || !data.reply) {
         setErrorMsg(
           data.error ||
             'Maaf, asisten belum merespons. Silakan coba lagi sebentar lagi.'
@@ -367,7 +451,7 @@ export function ThemeAndChatDock({
                         : 'bg-white dark:bg-[#1C2D24] border border-[#E2E8E2] dark:border-[#2A4135] text-[#1F2937] dark:text-[#E8F3EC] rounded-bl-sm'
                     }`}
                   >
-                    {msg.text}
+                    {isUser ? msg.text : renderFormattedMessage(msg.text)}
                   </div>
                 </div>
               );

@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import {
@@ -10,7 +11,7 @@ import {
   sanitizeChatHistory,
   sanitizeSessionId,
   validateWebhookUrl,
-} from './src/utils/webhookChat';
+} from './src/utils/webhookChat.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -137,19 +138,36 @@ async function startServer() {
     }
   });
 
-  if (isProd) {
-    const distPath = path.resolve(__dirname, 'dist');
+  const distPath = path.resolve(__dirname, 'dist');
+  const distIndexPath = path.join(distPath, 'index.html');
+
+  const serveStaticDist = () => {
     app.use(express.static(distPath));
     app.get('/{*splat}', (_req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+      res.sendFile(distIndexPath);
     });
+  };
+
+  if (isProd) {
+    serveStaticDist();
   } else {
-    const { createServer: createViteServer } = await import('vite');
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
-    });
-    app.use(vite.middlewares);
+    try {
+      const { createServer: createViteServer } = await import('vite');
+      const vite = await createViteServer({
+        server: { middlewareMode: true },
+        appType: 'spa',
+      });
+      app.use(vite.middlewares);
+    } catch (viteErr) {
+      if (fs.existsSync(distIndexPath)) {
+        console.warn(
+          '[server] Vite unavailable; falling back to static dist/ bundle.'
+        );
+        serveStaticDist();
+      } else {
+        throw viteErr;
+      }
+    }
   }
 
   app.listen(PORT, '0.0.0.0', () => {

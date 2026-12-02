@@ -247,6 +247,17 @@ export function classifyWebhookError(
 
   if (
     status === 404 &&
+    (lowerBody.includes('execute workflow') || lowerBody.includes('test mode'))
+  ) {
+    return {
+      httpStatus: 502,
+      userMessage:
+        'Webhook uji (webhook-test) n8n belum menunggu permintaan. Klik tombol "Execute workflow" di editor n8n lalu klik coba kirim ulang.',
+    };
+  }
+
+  if (
+    status === 404 &&
     (lowerBody.includes('not registered') ||
       lowerBody.includes('must be active') ||
       lowerBody.includes('webhook'))
@@ -288,3 +299,45 @@ export function classifyWebhookError(
       'Maaf, layanan chatbot n8n sedang mengalami gangguan sementara. Silakan coba beberapa saat lagi.',
   };
 }
+
+export interface ChatTextSegment {
+  type: 'text' | 'bold' | 'italic';
+  value: string;
+}
+
+export function parseChatInlineSegments(text: string): ChatTextSegment[] {
+  if (!text) return [];
+  const pattern = /(\*\*[^*\n]+\*\*|\*[^*\n]+\*)/g;
+  const segments: ChatTextSegment[] = [];
+  let lastIndex = 0;
+
+  for (const match of text.matchAll(pattern)) {
+    const token = match[0];
+    const index = match.index ?? 0;
+
+    if (index > lastIndex) {
+      segments.push({ type: 'text', value: text.slice(lastIndex, index) });
+    }
+
+    if (token.startsWith('**') && token.endsWith('**') && token.length > 4) {
+      segments.push({ type: 'bold', value: token.slice(2, -2) });
+    } else if (
+      token.startsWith('*') &&
+      token.endsWith('*') &&
+      token.length > 2
+    ) {
+      segments.push({ type: 'italic', value: token.slice(1, -1) });
+    } else {
+      segments.push({ type: 'text', value: token });
+    }
+
+    lastIndex = index + token.length;
+  }
+
+  if (lastIndex < text.length) {
+    segments.push({ type: 'text', value: text.slice(lastIndex) });
+  }
+
+  return segments;
+}
+

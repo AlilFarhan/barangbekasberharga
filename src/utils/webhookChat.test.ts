@@ -120,7 +120,18 @@ test('extractWebhookReply parses common n8n JSON and plain-text response formats
   assert.equal(extractWebhookReply('   ', 'application/json'), null);
 });
 
-test('classifyWebhookError recognizes inactive n8n production webhooks', () => {
+test('classifyWebhookError recognizes inactive production and test-mode n8n webhooks', () => {
+  const testMode = classifyWebhookError(
+    404,
+    JSON.stringify({
+      code: 404,
+      message: 'The requested webhook "858980d0" is not registered.',
+      hint: "Click the 'Execute workflow' button on the canvas, then try again. (In test mode, the webhook only works for one call after you click this button)",
+    })
+  );
+  assert.equal(testMode.httpStatus, 502);
+  assert.match(testMode.userMessage, /Execute workflow/i);
+
   const inactive = classifyWebhookError(
     404,
     JSON.stringify({
@@ -134,4 +145,18 @@ test('classifyWebhookError recognizes inactive n8n production webhooks', () => {
 
   const rateLimited = classifyWebhookError(429, 'Too many requests');
   assert.equal(rateLimited.httpStatus, 429);
+});
+
+test('parseChatInlineSegments safely extracts bold and italic spans without HTML', async () => {
+  const { parseChatInlineSegments } = await import('./webhookChat.ts');
+  const segments = parseChatInlineSegments(
+    'Halo **Tips zero waste** dan *progress over perfection*!'
+  );
+  assert.deepEqual(segments, [
+    { type: 'text', value: 'Halo ' },
+    { type: 'bold', value: 'Tips zero waste' },
+    { type: 'text', value: ' dan ' },
+    { type: 'italic', value: 'progress over perfection' },
+    { type: 'text', value: '!' },
+  ]);
 });
